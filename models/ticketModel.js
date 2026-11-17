@@ -106,7 +106,7 @@ function findTicketById(ticketId) {
       tickets.user_id,
       tickets.category_id,
       tickets.assigned_to,
-      tickets.created_at,
+      datetime(tickets.created_at, 'localtime') AS created_at,
       categories.name AS category_name
     FROM tickets
     JOIN categories
@@ -131,13 +131,13 @@ function findTicketsByUserId(userId) {
       tickets.user_id,
       tickets.category_id,
       tickets.assigned_to,
-      tickets.created_at,
+      datetime(tickets.created_at, 'localtime') AS created_at,
       categories.name AS category_name
     FROM tickets
     JOIN categories
       ON categories.id = tickets.category_id
     WHERE tickets.user_id = ?
-    ORDER BY tickets.created_at DESC, tickets.id DESC
+    ORDER BY created_at DESC, tickets.id DESC
   `);
 
   return statement.all(userId);
@@ -170,13 +170,13 @@ function findTicketsByStatus(status) {
       tickets.user_id,
       tickets.category_id,
       tickets.assigned_to,
-      tickets.created_at,
+      datetime(tickets.created_at, 'localtime') AS created_at,
       categories.name AS category_name
     FROM tickets
     JOIN categories
       ON categories.id = tickets.category_id
     WHERE tickets.status = ?
-    ORDER BY tickets.created_at DESC, tickets.id DESC
+    ORDER BY created_at DESC, tickets.id DESC
   `);
 
   return statement.all(status);
@@ -193,12 +193,12 @@ function findTickets() {
       tickets.user_id,
       tickets.category_id,
       tickets.assigned_to,
-      tickets.created_at,
+      datetime(tickets.created_at, 'localtime') AS created_at,
       categories.name AS category_name
     FROM tickets
     JOIN categories
       ON categories.id = tickets.category_id
-    ORDER BY tickets.created_at DESC, tickets.id DESC
+    ORDER BY created_at DESC, tickets.id DESC
   `);
 
   return statement.all();

@@ -50,19 +50,26 @@
       if(result.success){
         ticketSection.innerHTML = result.tickets.map(ticket => {
             return `
-            <section class="ticket-details-card left-align">
-                <div>
-                    <p>Created: ${ticket.created_at}</p>
-                    <p>Ticket ID: ${ticket.id} - ${ticket.title}</p>
-                    <ul>
-                        <li>Status: ${ticket.status}</li>
-                        <li>Category: ${ticket.category_name}</li>
-                        <li>Assigned to: ${ticket.assigned_to || "Not Assigned"}</li>
-                    </ul>
-                    <p>Description: ${ticket.description}</p>
-                </div>
-                <a href="/employees/tickets/details?id=${ticket.id}">View Details</a>
-            </section>
+            <article class="ticket-card">
+              <header class="ticket-card__header">
+                  <div>
+                      <p class="ticket-card__id">Ticket #${ticket.id}</p>
+                      <h2 class="ticket-card__title">${ticket.title}</h2>
+                  </div>
+
+                  <span class="status-badge status-${ticket.status.toLowerCase().replaceAll(" ", "-")}">
+                    ${ticket.status}
+                  </span>
+              </header>
+
+              <p class="ticket-card__date">Created: ${ticket.created_at}</p>
+
+              <p class="ticket-card__description">${ticket.description}</p>
+
+              <footer class="ticket-card__footer">
+                  <a class="ticket-card__link" href="/employees/tickets/details?id=${ticket.id}"> View Details</a>
+              </footer>
+            </article>
         `
         }).join('');
       }

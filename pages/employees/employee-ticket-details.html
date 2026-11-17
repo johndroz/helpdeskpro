@@ -50,19 +50,39 @@
       
       //Retrieve successfully logged in patient info
       if(result.success){
+        const ticket = result.ticket;
         currentTicket.innerHTML = `
-            <section class="ticket-details-card left-align">
-                <div>
-                    <p>Created: ${result.ticket.created_at}</p>
-                    <p>Ticket ID: ${result.ticket.id} - ${result.ticket.title}</p>
-                    <ul>
-                        <li>Status: ${result.ticket.status}</li>
-                        <li>Category: ${result.ticket.category_name}</li>
-                        <li>Assigned to: ${result.ticket.assigned_to || "Not Assigned"}</li>
-                    </ul>
-                    <p>Description: ${result.ticket.description}</p>
-                </div>
-            </section>
+            <article class="ticket-details">
+              <header class="ticket-details__header">
+                  <div>
+                      <p class="ticket-details__id">Ticket #${ticket.id}</p>
+                      <h1>${ticket.title}</h1>
+                  </div>
+
+                  <span class="status-badge status-${ticket.status.toLowerCase().replaceAll(" ", "-")}">
+                      ${ticket.status}
+                  </span>
+              </header>
+
+              <dl class="ticket-details__metadata">
+                  <div>
+                      <dt>Created</dt>
+                      <dd>${ticket.created_at}</dd>
+                  </div>
+                  <div>
+                      <dt>Assigned To</dt>
+                      <dd>${ticket.staff_name || "Not assigned"}</dd>
+                  </div>
+              </dl>
+
+              <section class="ticket-details__section">
+                  <h2>Description</h2>
+                  <p>${ticket.description}</p>
+              </section>
+              <footer class="ticket-details__footer">
+                  <a class="secondary-button" href="/employees/tickets">Back to Tickets</a>
+              </footer>
+            </article>
         `
       }
       else{
