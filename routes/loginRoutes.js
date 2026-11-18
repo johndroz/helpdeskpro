@@ -2,6 +2,7 @@ const express = require("express");
 const bcrypt = require('bcrypt');
 const path = require('path');
 const userModel = require('../models/userModel');
+const { requireAuth } = require('../middleware/authenticate');
 const router = express.Router();
 
 //GET LOGIN FORM
@@ -41,7 +42,7 @@ router.post('/login', async (req, res) => {
   });
 
   //LOGOUT OF SESSION
-  router.post("/exit", (req, res) => {
+  router.get("/logout", requireAuth, (req, res) => {
     req.session.destroy(err => {
       if (err) return res.status(500).send("Could not log out");
       res.clearCookie("connect.sid");

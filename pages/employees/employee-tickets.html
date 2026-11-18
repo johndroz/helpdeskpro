@@ -13,11 +13,13 @@
         <a href="/">HelpDeskPro</a>
         <ul>
             <li><a href="/employees">Submit Request</a></li>
+            <li><a href="/logout">Logout</a></li>
         </ul>
     </nav>
   </header>
   <main>
     <h1>My Tickets</h1>
+    <div id="user"></div>
     <div id="error"></div>
     <div id="feedback"></div>
 
@@ -44,10 +46,11 @@
     async function loadTickets(){
       const res = await fetch(`/employees/api/tickets`);
       const result = await res.json();
-      console.log(result);
       
-      //Retrieve successfully logged in patient info
+      //Render list of tickets
       if(result.success){
+        const userField = document.getElementById("user");
+        userField.innerHTML = `<strong>Logged in:</strong> ${result.user.email}`;
         ticketSection.innerHTML = result.tickets.map(ticket => {
             return `
             <article class="ticket-card">

@@ -14,15 +14,18 @@
         <ul>
             <li><a href="/employees">Submit Request</a></li>
             <li><a href="/employees/tickets">View My Tickets</a></li>
+            <li><a href="/logout">Logout</a></li>
         </ul>
     </nav>
   </header>
   <main>
     <h1>Ticket Details</h1>
+    <div id="user"></div>
     <div id="error"></div>
     <div id="feedback"></div>
 
     <div id="ticket-details"></div>
+    <div id="comments"></div>
 
   </main>
 
@@ -43,6 +46,8 @@
     //Get ticket details
     const ticketId = params.get("id");
     const currentTicket = document.getElementById("ticket-details");
+    const commentSection = document.getElementById("comments");
+    const userField = document.getElementById("user");
     async function loadTicketDetails(){
       const res = await fetch(`/employees/api/ticket?id=${ticketId}`);
       const result = await res.json();
@@ -50,6 +55,7 @@
       
       //Retrieve successfully logged in patient info
       if(result.success){
+        userField.innerHTML = `<strong>Logged in:</strong> ${result.user.email}`;
         const ticket = result.ticket;
         currentTicket.innerHTML = `
             <article class="ticket-details">
@@ -90,7 +96,34 @@
       }
     }
 
+    async function loadComments(){
+      const res = await fetch(`/employees/api/ticket/comments?id=${ticketId}`);
+      const result = await res.json();
+      console.log(result);
+      
+      //Retrieve successfully logged in patient info
+      if(result.success){
+        const comments = result.comments;
+        commentSection.innerHTML = comments.map(comment=>{
+          return `
+            <article class="comment-details">
+              <div class="comment-details__metadata">
+                ${comment.created_at} - <strong>${comment.email}</strong>:
+              </div>
+              <div class="comment-details__text left-align">
+                  <dd>${comment.comment_text}</dd>
+              </div>
+            </article>
+        `
+        }).join('');
+      }
+      else{
+        feedbackBox.innerText = "Ticket not found."
+      }
+    }
+
     loadTicketDetails();
+    loadComments();
 
   </script>
 </body>

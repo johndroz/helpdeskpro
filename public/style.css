@@ -29,6 +29,10 @@ main {
     margin: 1rem;
   }
 
+  #user {
+    margin-bottom: 2rem;
+  }
+
   .red-border {
     border: 2px solid red;
   }
@@ -367,13 +371,13 @@ nav {
 
 .ticket-details {
     max-width: 800px;
+    min-width: 250px;
     width: calc(100% - 2rem);
-    margin: 2rem auto;
+    margin: 10px auto;
     border: 1px solid #d1d5db;
     border-radius: 10px;
     background-color: #f5f5f5;
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
-    overflow: hidden;
 }
 
 .ticket-details__header {
@@ -487,4 +491,21 @@ nav {
         box-sizing: border-box;
         text-align: center;
     }
+}
+
+/* COMMENTS */
+.comment-details{
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    background-color: #f5f5f5;
+    border-radius: 10px;
+    padding: 1rem;
+    align-items: end;
+    margin: .5rem auto;
+    width: 75%;
+}
+
+.comment-details__metadata{
+    word-break: break-word;
+    font-size: .85rem;
 }

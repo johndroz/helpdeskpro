@@ -3,6 +3,7 @@ const bcrypt = require('bcrypt');
 const path = require('path');
 const userModel = require('../models/userModel');
 const ticketModel = require('../models/ticketModel');
+const commentModel = require('../models/commentModel');
 const {requireRole} = require("../middleware/requireRole");
 const router = express.Router();
 
@@ -36,14 +37,14 @@ router.get("/tickets/details", requireRole("Employee"), async (req, res)=>{
 
 router.get("/api/ticket", requireRole("Employee"), async (req, res) =>{
     const user = req.session.user;
-    ticketId = req.query.id;
+    const ticketId = req.query.id;
 
     try{
         const ticket = await ticketModel.findTicketById(ticketId);
         if(!ticket) return res.json({success: false, message: "Ticket was not found."})
         if (ticket.user_id == user.userId){
             return res.json({
-                success: true, ticket
+                success: true, ticket, user
             });
         } else {
             return res.json({success: false, message: "Something was wrong."});
@@ -54,13 +55,27 @@ router.get("/api/ticket", requireRole("Employee"), async (req, res) =>{
     }
 });
 
+router.get("/api/ticket/comments", requireRole("Employee"), async (req, res) =>{
+    const user = req.session.user;
+    const ticketId = req.query.id;
+
+    try{
+        const comments = await commentModel.findCommentsByTicketId(ticketId);
+        if(!comments) return res.json({success: false, message: "No comments with ticket ID."});
+        return res.json({success: true, comments, user});
+    } catch(err){
+        console.log(err);
+        return res.json({success: false, message: "Unable to get comments."});
+    }
+});
+
 router.get("/api/tickets", requireRole("Employee"), async (req, res) =>{
     const user = req.session.user;
     try{
         const tickets = await ticketModel.findTicketsByUserId(user.userId);
         if (tickets){
             return res.json({
-                success: true, tickets
+                success: true, tickets, user
             });
         } else {
             return res.json({success: false, message: "Something was wrong."});
@@ -70,6 +85,19 @@ router.get("/api/tickets", requireRole("Employee"), async (req, res) =>{
         return res.json({success: false});
     }
 });
+
+router.get("/api/user", requireRole("Employee"), async (req, res) =>{
+    const user = req.session.user;
+    try{
+        if (user) return res.json({success: true, user}) 
+        else return res.json({success: false, message: "Something was wrong."});
+    } catch(err){
+        console.log(err);
+        return res.json({success: false});
+    }
+});
+
+
 
 
 module.exports = router;

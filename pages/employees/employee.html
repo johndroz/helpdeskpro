@@ -13,11 +13,13 @@
         <a href="/">HelpDeskPro</a>
         <ul>
           <li><a href="/employees/tickets">View My Tickets</a></li>
+          <li><a href="/logout">Logout</a></li>
       </ul>
     </nav>
   </header>
   <main>
     <h1>Employee Page</h1>
+    <div id="user"></div>
     <div id="error"></div>
     <div id="feedback"></div>
 
@@ -77,6 +79,22 @@
     //Elements to display feedback or errors
     const feedbackBox = document.getElementById('feedback');
     const errorBox = document.getElementById('error');
+
+    async function loadUser(){
+      const res = await fetch(`/employees/api/user`);
+      const result = await res.json();
+      
+      //Retrieve successfully logged in user info
+      if(result.success){
+        const userField = document.getElementById("user");
+        userField.innerHTML = `<strong>Logged in:</strong> ${result.user.email}`;
+      }
+      else{
+        feedbackBox.innerText = "User not found."
+      }
+    }
+
+    loadUser();
 
   </script>
 </body>
