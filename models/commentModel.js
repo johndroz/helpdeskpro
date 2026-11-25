@@ -23,6 +23,10 @@ function createComment({
         throw new Error("Comment text is required.");
     }
 
+    if (cleanComment.length > 1000) {
+        throw new Error("Comment text cannot exceed 1000 characters.");
+    }
+
     if (![0, 1].includes(internalValue)) {
         throw new Error("The internal-comment value must be 0 or 1.");
     }

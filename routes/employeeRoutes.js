@@ -35,6 +35,49 @@ router.get("/tickets/details", requireRole("Employee"), async (req, res)=>{
     res.sendFile(path.join(__dirname, "../pages/employees/employee-ticket-details.html"));
 });
 
+router.post("/tickets/:ticketId/comments", async (req, res) => {
+    const ticketId = Number.parseInt(req.params.ticketId, 10);
+    const userId = req.session.user?.userId;
+    const commentText = req.body.comment_text?.trim();
+
+    try{
+  
+        if (!userId) {
+        return res.redirect("/?error=login");
+        }
+    
+        if (!Number.isInteger(ticketId) || !commentText) {
+        return res.status(400).send("Invalid comment submission.");
+        }
+    
+        const ticket = ticketModel.findTicketById(ticketId);
+    
+        // Treat unauthorized tickets as not found so their existence is not revealed.
+        if (!ticket || ticket.user_id !== userId) {
+        return res.status(404).send("Ticket not found.");
+        }
+    
+        if (ticket.status !== "Open" && ticket.status !== "In Progress") {
+        return res.status(409).send(
+            "Comments can only be added to open or in-progress tickets."
+        );
+        }
+  
+        await commentModel.createComment({
+            ticketId,
+            userId,
+            commentText
+          });
+
+          return res.redirect(
+            `/employees/tickets/details?id=${ticketId}&feedback=comment-added`
+          );
+    } catch(err){
+        console.error("Unable to create comment:", err);
+        return res.status(500).send("Unable to add the comment.");
+    }
+  });
+
 router.get("/api/ticket", requireRole("Employee"), async (req, res) =>{
     const user = req.session.user;
     const ticketId = req.query.id;

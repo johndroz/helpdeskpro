@@ -27,6 +27,20 @@
     <div id="ticket-details"></div>
     <div id="comments"></div>
 
+    <dialog id="comment-dialog">
+      <form id="comment-form" method="POST">
+        <h2>Add Comment</h2>
+        <div class="form-row">
+          <label for="comment_text">Comment</label>
+          <textarea id="comment_text" name="comment_text" rows="5" maxlength="1000" required></textarea>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="secondary-button" onclick="document.getElementById('comment-dialog').close()">Cancel</button>
+          <button type="submit" class="secondary-button">Submit Comment</button>
+        </div>
+      </form>
+    </dialog>
+
   </main>
 
   <!--FOOTER-->
@@ -38,10 +52,13 @@
     //get parameters
     const params = new URLSearchParams(window.location.search);
     const update = params.get("error");
+    const feedback = params.get("feedback");
 
     //Elements to display feedback or errors
     const feedbackBox = document.getElementById('feedback');
     const errorBox = document.getElementById('error');
+
+    if (feedback == "comment-added") feedbackBox.innerText = "Comment successfully added."
 
     //Get ticket details
     const ticketId = params.get("id");
@@ -51,7 +68,6 @@
     async function loadTicketDetails(){
       const res = await fetch(`/employees/api/ticket?id=${ticketId}`);
       const result = await res.json();
-      console.log(result);
       
       //Retrieve successfully logged in patient info
       if(result.success){
@@ -86,10 +102,14 @@
                   <p>${ticket.description}</p>
               </section>
               <footer class="ticket-details__footer">
+              ${(ticket.status == "Open" || ticket.status == "In Progress")? '<button class="secondary-button" type="button" onclick="document.getElementById(\'comment-dialog\').showModal()">Add Comment</button>' : ''}
                   <a class="secondary-button" href="/employees/tickets">Back to Tickets</a>
               </footer>
             </article>
         `
+
+        const commentForm = document.getElementById("comment-form");
+        commentForm.action =`/employees/tickets/${encodeURIComponent(ticket.id)}/comments`;
       }
       else{
         feedbackBox.innerText = "Ticket not found."
@@ -99,7 +119,6 @@
     async function loadComments(){
       const res = await fetch(`/employees/api/ticket/comments?id=${ticketId}`);
       const result = await res.json();
-      console.log(result);
       
       //Retrieve successfully logged in patient info
       if(result.success){
@@ -116,9 +135,17 @@
             </article>
         `
         }).join('');
+        if(comments.length == 0) commentSection.innerHTML = `
+          <article class="comment-details">
+            <div class="comment-details__metadata"></div>
+            <div class="comment-details__text left-align">
+                  <dd>No comments yet.</dd>
+              </div>
+          </article>
+        `;
       }
       else{
-        feedbackBox.innerText = "Ticket not found."
+        feedbackBox.innerText = "Something went wrong."
       }
     }
 

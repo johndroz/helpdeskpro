@@ -462,6 +462,7 @@ nav {
     text-decoration: none;
     font-weight: 600;
     cursor: pointer;
+    margin: 1rem;
 }
 
 .secondary-button:hover {
@@ -490,10 +491,14 @@ nav {
         width: 100%;
         box-sizing: border-box;
         text-align: center;
+        margin: 1rem;
     }
 }
 
 /* COMMENTS */
+#comments {
+    width: 80%;
+}
 .comment-details{
     display: grid;
     grid-template-columns: 1fr 2fr;
@@ -502,7 +507,7 @@ nav {
     padding: 1rem;
     align-items: end;
     margin: .5rem auto;
-    width: 75%;
+    width: 80%;
 }
 
 .comment-details__metadata{
