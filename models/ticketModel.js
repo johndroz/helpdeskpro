@@ -204,6 +204,17 @@ function findTickets() {
   return statement.all();
 }
 
+function updateStatus({ticketId, status}){
+  const statement = db.prepare(`
+    UPDATE tickets
+    SET status = ?
+    WHERE id = ?
+  `);
+
+  const result = statement.run(status, ticketId);
+  return result.changes > 0;
+}
+
 
 module.exports = {
   createTicket,
@@ -211,5 +222,6 @@ module.exports = {
   findTicketsByUserId,
   findAllCategories,
   findTicketsByStatus,
-  findTickets
+  findTickets,
+  updateStatus
 };

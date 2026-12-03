@@ -13,15 +13,59 @@
         <a href="/">HelpDeskPro</a>
         <ul>
             <li><a href="/staff">Open Tickets</a></li>
+            <li><a href="/staff/search">Search All Tickets</a></li>
+            <li><a href="/logout">Logout</a></li>
         </ul>
     </nav>
   </header>
   <main>
-    <h1>Ticket Details</h1>
+    <h1>IT Staff Ticket Details</h1>
+    <div id="user"></div>
     <div id="error"></div>
     <div id="feedback"></div>
 
     <div id="ticket-details"></div>
+    <div id="comments"></div>
+
+    <dialog id="comment-dialog">
+      <form id="comment-form" method="POST">
+        <h2>Add Comment</h2>
+        <div class="form-row">
+          <label for="isInternal">Comment Visibility</label>
+          <select id="isInternal" name="isInternal" required>
+            <option value="0">Public</option>
+            <option value="1">Internal</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label for="comment_text">Comment</label>
+          <textarea id="comment_text" name="comment_text" rows="5" maxlength="1000" required></textarea>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="secondary-button" onclick="document.getElementById('comment-dialog').close()">Cancel</button>
+          <button type="submit" class="secondary-button">Submit Comment</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="status-dialog">
+      <form id="status-form" method="POST">
+        <h2>Update Status</h2>
+        <div class="form-row">
+          <label for="status">Ticket Status</label>
+          <select id="status" name="status" required>
+            <option value="Open">Open</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Resolved">Resolved</option>
+            <option value="Closed">Closed</option>
+          </select>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="secondary-button" onclick="document.getElementById('status-dialog').close()">Cancel</button>
+          <button type="submit" class="secondary-button">Submit</button>
+        </div>
+      </form>
+    </dialog>
 
   </main>
 
@@ -34,42 +78,110 @@
     //get parameters
     const params = new URLSearchParams(window.location.search);
     const update = params.get("error");
+    const feedback = params.get("feedback");
 
     //Elements to display feedback or errors
     const feedbackBox = document.getElementById('feedback');
     const errorBox = document.getElementById('error');
+    if (feedback == "comment-added") feedbackBox.innerText = "Comment successfully added."
+    if (feedback == "status-updated") feedbackBox.innerText = "Ticket status updated successfully."
+
 
     //Get ticket details
     const ticketId = params.get("id");
     const currentTicket = document.getElementById("ticket-details");
+    const commentSection = document.getElementById("comments");
+    const userField = document.getElementById("user");
     async function loadTicketDetails(){
       const res = await fetch(`/staff/api/ticket?id=${ticketId}`);
       const result = await res.json();
       console.log(result);
       
-      //Retrieve successfully logged in patient info
+      //Retrieve tickets details successfully
       if(result.success){
+        userField.innerHTML = `<strong>Logged in:</strong> ${result.user.email}`;
+        const ticket = result.ticket;
         currentTicket.innerHTML = `
-            <section class="ticket-details-card left-align">
-                <div>
-                    <p>Created: ${result.ticket.created_at}</p>
-                    <p>Ticket ID: ${result.ticket.id} - ${result.ticket.title}</p>
-                    <ul>
-                        <li>Status: ${result.ticket.status}</li>
-                        <li>Category: ${result.ticket.category_name}</li>
-                        <li>Assigned to: ${result.ticket.assigned_to || "Not Assigned"}</li>
-                    </ul>
-                    <p>Description: ${result.ticket.description}</p>
-                </div>
-            </section>
+            <article class="ticket-details">
+              <header class="ticket-details__header">
+                  <div>
+                      <p class="ticket-details__id">Ticket #${ticket.id}</p>
+                      <h1>${ticket.title}</h1>
+                  </div>
+                  <div>
+                    <button class="secondary-button" type="button" onclick="document.getElementById(\'status-dialog\').showModal()">Update Ticket Status</button>
+                    <span class="status-badge status-${ticket.status.toLowerCase().replaceAll(" ", "-")}">
+                      ${ticket.status}
+                  </span>
+                  </div>
+              </header>
+
+              <dl class="ticket-details__metadata">
+                  <div>
+                      <dt>Created</dt>
+                      <dd>${ticket.created_at}</dd>
+                  </div>
+                  <div>
+                      <dt>Assigned To</dt>
+                      <dd>${ticket.staff_name || "Not assigned"}</dd>
+                  </div>
+              </dl>
+
+              <section class="ticket-details__section">
+                  <h2>Description</h2>
+                  <p>${ticket.description}</p>
+              </section>
+              <footer class="ticket-details__footer">
+              ${(ticket.status == "Open" || ticket.status == "In Progress")? '<button class="secondary-button" type="button" onclick="document.getElementById(\'comment-dialog\').showModal()">Add Comment</button>' : ''}
+                  <a class="secondary-button" href="/staff">Back to Open Tickets</a>
+              </footer>
+            </article>
         `
+        const commentForm = document.getElementById("comment-form");
+        commentForm.action =`/staff/tickets/${encodeURIComponent(ticket.id)}/comments`;
+        const statusForm = document.getElementById("status-form");
+        statusForm.action =`/staff/tickets/${encodeURIComponent(ticket.id)}/status`;
       }
       else{
         feedbackBox.innerText = "Ticket not found."
       }
     }
 
+    async function loadComments(){
+      const res = await fetch(`/staff/api/ticket/comments?id=${ticketId}`);
+      const result = await res.json();
+      
+      //Retrieve successfully logged in patient info
+      if(result.success){
+        const comments = result.comments;
+        commentSection.innerHTML = comments.map(comment=>{
+          return `
+            <article class="comment-details">
+              <div class="comment-details__metadata">
+                ${comment.created_at} - <strong>${comment.email}</strong>:
+              </div>
+              <div class="comment-details__text left-align">
+                  <dd>${comment.comment_text}</dd>
+              </div>
+            </article>
+        `
+        }).join('');
+        if(comments.length == 0) commentSection.innerHTML = `
+          <article class="comment-details">
+            <div class="comment-details__metadata"></div>
+            <div class="comment-details__text left-align">
+                  <dd>No comments yet.</dd>
+              </div>
+          </article>
+        `;
+      }
+      else{
+        feedbackBox.innerText = "Something went wrong."
+      }
+    }
+
     loadTicketDetails();
+    loadComments();
 
   </script>
 </body>

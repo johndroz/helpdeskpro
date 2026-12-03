@@ -61,7 +61,7 @@ function findCommentById(commentId) {
             comments.ticket_id,
             comments.user_id,
             comments.comment_text,
-            comments.created_at,
+            datetime(comments.created_at, 'localtime') AS created_at,
             comments.is_internal,
             users.email AS user_email
         FROM comments
@@ -92,7 +92,7 @@ function findCommentsByTicketId(
                 comments.ticket_id,
                 comments.user_id,
                 comments.comment_text,
-                comments.created_at,
+                datetime(comments.created_at, 'localtime') AS created_at,
                 comments.is_internal,
                 users.email AS email
             FROM comments
@@ -133,7 +133,7 @@ function findCommentsByUserId(userId) {
             comments.ticket_id,
             comments.user_id,
             comments.comment_text,
-            comments.created_at,
+            datetime(comments.created_at, 'localtime') AS created_at,
             comments.is_internal,
             users.email AS user_email
         FROM comments

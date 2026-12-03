@@ -12,12 +12,14 @@
     <nav>
         <a href="/">HelpDeskPro</a>
         <ul>
-            <li><a href="/staff">Search Tickets</a></li>
+          <li><a href="/staff/search">Search All Tickets</a></li>
+            <li><a href="/logout">Logout</a></li>
         </ul>
     </nav>
   </header>
   <main>
     <h1>Open Tickets</h1>
+    <div id="user"></div>
     <div id="error"></div>
     <div id="feedback"></div>
 
@@ -48,21 +50,30 @@
       
       //Retrieve successfully logged in patient info
       if(result.success){
+        const userField = document.getElementById("user");
+        userField.innerHTML = `<strong>Logged in:</strong> ${result.user.email}`;
         ticketSection.innerHTML = result.tickets.map(ticket => {
-            if(ticket.status == "Open") return `
-            <section class="ticket-details-card left-align">
-                <div>
-                    <p>Created: ${ticket.created_at}</p>
-                    <p>Ticket ID: ${ticket.id} - ${ticket.title}</p>
-                    <ul>
-                        <li>Status: ${ticket.status}</li>
-                        <li>Category: ${ticket.category_name}</li>
-                        <li>Assigned to: ${ticket.assigned_to || "Not Assigned"}</li>
-                    </ul>
-                    <p>Description: ${ticket.description}</p>
-                </div>
-                <a href="/staff/tickets/details?id=${ticket.id}">View Details</a>
-            </section>
+            if(ticket.status == "Open" || ticket.status == "In Progress") return `
+            <article class="ticket-card">
+              <header class="ticket-card__header">
+                  <div>
+                      <p class="ticket-card__id">Ticket #${ticket.id}</p>
+                      <h2 class="ticket-card__title">${ticket.title}</h2>
+                  </div>
+
+                  <span class="status-badge status-${ticket.status.toLowerCase().replaceAll(" ", "-")}">
+                    ${ticket.status}
+                  </span>
+              </header>
+
+              <p class="ticket-card__date">Created: ${ticket.created_at}</p>
+
+              <p class="ticket-card__description">${ticket.description}</p>
+
+              <footer class="ticket-card__footer">
+                  <a class="ticket-card__link" href="/staff/tickets/details?id=${ticket.id}"> View Details</a>
+              </footer>
+            </article>
         `
         }).join('');
       }

@@ -57,7 +57,6 @@
     //Elements to display feedback or errors
     const feedbackBox = document.getElementById('feedback');
     const errorBox = document.getElementById('error');
-
     if (feedback == "comment-added") feedbackBox.innerText = "Comment successfully added."
 
     //Get ticket details
@@ -69,7 +68,7 @@
       const res = await fetch(`/employees/api/ticket?id=${ticketId}`);
       const result = await res.json();
       
-      //Retrieve successfully logged in patient info
+      //Retrieve ticket details successfully
       if(result.success){
         userField.innerHTML = `<strong>Logged in:</strong> ${result.user.email}`;
         const ticket = result.ticket;

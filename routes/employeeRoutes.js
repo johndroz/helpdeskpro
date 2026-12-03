@@ -35,7 +35,7 @@ router.get("/tickets/details", requireRole("Employee"), async (req, res)=>{
     res.sendFile(path.join(__dirname, "../pages/employees/employee-ticket-details.html"));
 });
 
-router.post("/tickets/:ticketId/comments", async (req, res) => {
+router.post("/tickets/:ticketId/comments", requireRole("Employee"), async (req, res) => {
     const ticketId = Number.parseInt(req.params.ticketId, 10);
     const userId = req.session.user?.userId;
     const commentText = req.body.comment_text?.trim();
