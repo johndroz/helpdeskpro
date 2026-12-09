@@ -195,10 +195,13 @@ function findTickets() {
       tickets.category_id,
       tickets.assigned_to,
       datetime(tickets.created_at, 'localtime') AS created_at,
-      categories.name AS category_name
+      categories.name AS category_name,
+      staff.email,
+      employees.email AS user_email
     FROM tickets
-    JOIN categories
-      ON categories.id = tickets.category_id
+    JOIN categories ON categories.id = tickets.category_id
+    LEFT JOIN users AS staff ON tickets.assigned_to = staff.id
+    LEFT JOIN users AS employees ON tickets.user_id = employees.id
     ORDER BY created_at DESC, tickets.id DESC
   `);
 

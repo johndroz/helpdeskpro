@@ -74,6 +74,24 @@ main {
     text-align: center;
   }
 
+  .form-row-search {
+    display: grid;
+    width: 100%;
+    margin: 10px;
+  }
+
+  .form-row-search input {
+    height: 1.25rem;
+    width: 95%;
+    justify-self: center;
+  }
+
+  .form-row-search select {
+    height: 1.25rem;
+    justify-self: center;
+    text-align: center;
+  }
+
   .option-bar {
     display: flex;
     justify-content: center;
@@ -122,7 +140,7 @@ nav {
 
   /* EMPLOYEE PAGES */
 
-  #support-form {
+  #support-form, #ticket-search-form {
     width: calc(100% - 2rem);
     max-width: 750px;
     margin: 2rem auto;
@@ -141,7 +159,7 @@ nav {
     margin-bottom: 1.25rem;
 }
 
-.form-row label {
+.form-row-search label, .form-row label {
     color: #1e293b;
     font-size: 0.9rem;
     font-weight: 600;
@@ -150,7 +168,10 @@ nav {
 
 .form-row input,
 .form-row select,
-.form-row textarea {
+.form-row textarea,
+.form-row-search input,
+.form-row-search select,
+.form-row-search textarea {
     width: 100%;
     padding: 0.65rem 0.75rem;
     border: 1px solid #b9b9b9;

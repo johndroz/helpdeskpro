@@ -23,6 +23,46 @@
     <div id="error"></div>
     <div id="feedback"></div>
 
+    <form id="ticket-search-form" action="/staff/search" method="GET">
+      <div class="form-row-search">
+        <label for="priority">Priority</label>
+        <select id="priority" name="priority">
+          <option value="">All priorities</option>
+          <option value="Low">Low</option>
+          <option value="Medium">Medium</option>
+          <option value="High">High</option>
+          <option value="Critical">Critical</option>
+        </select>
+    
+        <label for="employee">Employee email</label>
+        <input type="search" id="employee" name="employee" placeholder="Search by employee email">
+    
+        <label for="technicianId">Assigned technician</label>
+        <select id="technicianId" name="technicianId">
+          <option value="">All technicians</option>
+        </select>
+    
+        <label for="categoryId">Category</label>
+        <select id="categoryId" name="categoryId">
+          <option value="">All categories</option>
+          <option value="1">Hardware</option>
+          <option value="2">Software</option>
+          <option value="3">Network</option>
+          <option value="4">Access Control</option>
+          <option value="5">Email &amp; Messaging</option>
+        </select>
+    
+        <label for="dateFrom">Created on or after</label>
+        <input type="date" id="dateFrom" name="dateFrom">
+    
+        <label for="dateTo">Created on or before</label>
+        <input type="date" id="dateTo" name="dateTo">
+      </div>
+    
+      <button type="submit" class="secondary-button">Search</button>
+      <a href="/staff/search">Clear filters</a>
+    </form>
+
     <div id="tickets"></div>
 
   </main>
@@ -36,6 +76,12 @@
     //get parameters
     const params = new URLSearchParams(window.location.search);
     const update = params.get("error");
+    const searchPriority = params.get("priority");
+    const searchEmployee = params.get("employee");
+    const searchTechnician = params.get("technicianId");
+    const searchCategory = params.get("categoryId");
+    const searchDateFrom = params.get("dateFrom");
+    const searchDateTo = params.get("dateTo");
 
     //Elements to display feedback or errors
     const feedbackBox = document.getElementById('feedback');
@@ -44,7 +90,7 @@
     //Get ticket details
     const ticketSection = document.getElementById("tickets");
     async function loadTickets(){
-      const res = await fetch(`/staff/api/tickets`);
+      const res = await fetch("/staff/api/tickets");
       const result = await res.json();
       console.log(result);
       
@@ -52,7 +98,28 @@
       if(result.success){
         const userField = document.getElementById("user");
         userField.innerHTML = `<strong>Logged in:</strong> ${result.user.email}`;
-        ticketSection.innerHTML = result.tickets.map(ticket => {
+        const filteredTickets = result.tickets.filter(ticket => {
+        const ticketDate = ticket.created_at.split(" ")[0];
+
+        return (
+          (!searchPriority || searchPriority === ticket.priority) &&
+          (!searchEmployee || ticket.user_email.toLowerCase().includes(searchEmployee.toLowerCase())) &&
+          (!searchTechnician || searchTechnician == ticket.assigned_to) &&
+          (!searchCategory || searchCategory == ticket.category_id) &&
+          (!searchDateFrom || ticketDate >= searchDateFrom) &&
+          (!searchDateTo || ticketDate <= searchDateTo)
+        );
+      });
+
+      if (filteredTickets.length === 0) {
+        ticketSection.innerHTML = `
+          <p>No tickets matched the search.</p>
+          <a href="/staff/search">Search All Tickets</a>
+        `;
+        return;
+      }
+
+      ticketSection.innerHTML = filteredTickets.map(ticket => {
             return `
             <article class="ticket-card">
               <header class="ticket-card__header">
@@ -65,8 +132,13 @@
                     ${ticket.status}
                   </span>
               </header>
+              <p class="ticket-card__date left-align">Employee: ${ticket.user_email}</p>
 
-              <p class="ticket-card__date">Created: ${ticket.created_at}</p>
+              <p class="ticket-card__date left-align">Created: ${ticket.created_at}</p>
+
+              <p class="ticket-card__date left-align">Priority: ${ticket.priority}</p>
+              
+              <p class="ticket-card__date left-align">Assigned to: ${!ticket.email? "Unassigned" : ticket.email}</p>
 
               <p class="ticket-card__description">${ticket.description}</p>
 
@@ -82,7 +154,31 @@
       }
     }
 
+    async function loadTechnicians() {
+    const res = await fetch("/staff/api/users");
+    const result = await res.json();
+
+    if (result.success) {
+      const technicianSelect = document.getElementById("technicianId");
+      const selectedTechnician = params.get("technicianId");
+
+      result.users.forEach(technician => {
+        const option = document.createElement("option");
+
+        option.value = technician.id;
+        option.innerText = technician.email;
+
+        if (selectedTechnician == technician.id) {
+          option.selected = true;
+        }
+
+        technicianSelect.appendChild(option);
+      });
+    }
+  }
+
     loadTickets();
+    loadTechnicians();
 
   </script>
 </body>
