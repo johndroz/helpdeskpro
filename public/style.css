@@ -87,7 +87,7 @@ main {
   }
 
   .form-row-search select {
-    height: 1.25rem;
+    height: 1.6rem;
     justify-self: center;
     text-align: center;
   }
@@ -170,10 +170,19 @@ nav {
 .form-row select,
 .form-row textarea,
 .form-row-search input,
-.form-row-search select,
 .form-row-search textarea {
     width: 100%;
     padding: 0.65rem 0.75rem;
+    border: 1px solid #b9b9b9;
+    border-radius: 6px;
+    background-color: #ffffff;
+    color: #334155;
+    font: inherit;
+    box-sizing: border-box;
+}
+
+.form-row-search select {
+    width: 100%;
     border: 1px solid #b9b9b9;
     border-radius: 6px;
     background-color: #ffffff;
