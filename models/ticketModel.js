@@ -107,10 +107,11 @@ function findTicketById(ticketId) {
       tickets.category_id,
       tickets.assigned_to,
       datetime(tickets.created_at, 'localtime') AS created_at,
-      categories.name AS category_name
+      categories.name AS category_name,
+      users.email AS email
     FROM tickets
-    JOIN categories
-      ON categories.id = tickets.category_id
+    JOIN categories ON categories.id = tickets.category_id
+    LEFT JOIN users ON tickets.assigned_to = users.id
     WHERE tickets.id = ?
   `);
 
@@ -215,6 +216,17 @@ function updateStatus({ticketId, status}){
   return result.changes > 0;
 }
 
+function updateAssigned({ticketId, assigned_to}){
+  const statement = db.prepare(`
+    UPDATE tickets
+    SET assigned_to = ?
+    WHERE id = ?
+  `);
+
+  const result = statement.run(assigned_to, ticketId);
+  return result.changes > 0;
+}
+
 
 module.exports = {
   createTicket,
@@ -223,5 +235,6 @@ module.exports = {
   findAllCategories,
   findTicketsByStatus,
   findTickets,
-  updateStatus
+  updateStatus,
+  updateAssigned
 };

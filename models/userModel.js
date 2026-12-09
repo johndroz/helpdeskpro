@@ -34,11 +34,19 @@ function findUserById(userID) {
   return stmt.get(userID);
 }
 
+function findUsersByRole(role) {
+  const stmt = db.prepare(`
+    SELECT id, username, email FROM users
+    WHERE role = ?
+  `);
+  return stmt.all(role);
+}
 
 
 module.exports = {
   createUser,
   findUserByUsername,
   findUserById,
-  findUserByEmail
+  findUserByEmail,
+  findUsersByRole
 };

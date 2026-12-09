@@ -103,6 +103,45 @@ router.post("/tickets/:ticketId/comments", requireRole("IT_Staff"), async (req, 
     }
   });
 
+  router.post("/tickets/:ticketId/assigned", requireRole("IT_Staff"), async (req, res) => {
+    const ticketId = Number.parseInt(req.params.ticketId, 10);
+    const userId = req.session.user?.userId;
+    const assignment = req.body.assignment;
+
+    try{
+  
+        if (!userId) {
+        return res.redirect("/?error=login");
+        }
+    
+        if (!Number.isInteger(ticketId)) {
+        return res.status(400).send("Invalid operation.");
+        }
+    
+        const ticket = ticketModel.findTicketById(ticketId);
+    
+        // Treat unauthorized tickets as not found so their existence is not revealed.
+        if (!ticket) {
+        return res.status(404).send("Ticket not found.");
+        }
+
+        if(assignment == "Unassign Ticket" && ticket.assigned_to != undefined){
+            await ticketModel.updateAssigned({ticketId: ticket.id, assigned_to: undefined});
+            return res.redirect(`/staff/tickets/details?id=${ticketId}&feedback=assigned-updated`);
+        }
+        else if(assignment != ticket.assigned_to && (["Open", "In Progress"].includes(ticket.status))){
+            await ticketModel.updateAssigned({ticketId: ticket.id, assigned_to: assignment});
+            return res.redirect(`/staff/tickets/details?id=${ticketId}&feedback=assigned-updated`);
+        } else {
+            return res.status(400).send("Invalid assignment.");
+        }
+
+    } catch(err){
+        console.error("Unable to create comment:", err);
+        return res.status(500).send("Unable to update assignment.");
+    }
+  });
+
 router.get("/api/ticket", requireRole("IT_Staff"), async (req, res) =>{
     const user = req.session.user;
     ticketId = req.query.id;
@@ -114,7 +153,7 @@ router.get("/api/ticket", requireRole("IT_Staff"), async (req, res) =>{
                 success: true, ticket, user
             });
         } else {
-            return res.json({success: false, message: "Something was wrong."});
+            return res.json({success: false, message: "Something was wrong when getting the ticket."});
         }
     } catch(err){
         console.log(err)
@@ -150,6 +189,23 @@ router.get("/api/tickets", requireRole("IT_Staff"), async (req, res) =>{
     } catch(err){
         console.log(err);
         return res.json({success: false});
+    }
+});
+
+router.get("/api/users", requireRole("IT_Staff"), async (req, res) =>{
+    const user = req.session.user;
+    try{
+        const users = await userModel.findUsersByRole('IT_Staff');
+        if (users){
+            return res.json({
+                success: true, users, user
+            });
+        } else {
+            return res.json({success: false, message: "Could not get staff."});
+        }
+    } catch(err){
+        console.log(err);
+        return res.json({success: false, message: "Error getting IT Staff users."});
     }
 });
 

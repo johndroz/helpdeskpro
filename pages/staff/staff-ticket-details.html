@@ -67,6 +67,21 @@
       </form>
     </dialog>
 
+    <dialog id="assignment-dialog">
+      <form id="assignment-form" method="POST">
+        <h2>Update Status</h2>
+        <div class="form-row">
+          <label for="assignment">Assigned IT Staff</label>
+          <select id="assignment" name="assignment" required>
+          </select>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="secondary-button" onclick="document.getElementById('assignment-dialog').close()">Cancel</button>
+          <button type="submit" class="secondary-button">Submit</button>
+        </div>
+      </form>
+    </dialog>
+
   </main>
 
   <!--FOOTER-->
@@ -85,6 +100,8 @@
     const errorBox = document.getElementById('error');
     if (feedback == "comment-added") feedbackBox.innerText = "Comment successfully added."
     if (feedback == "status-updated") feedbackBox.innerText = "Ticket status updated successfully."
+    if (feedback == "assigned-updated") feedbackBox.innerText = "Assigned IT Staff updated successfully."
+
 
 
     //Get ticket details
@@ -123,7 +140,8 @@
                   </div>
                   <div>
                       <dt>Assigned To</dt>
-                      <dd>${ticket.staff_name || "Not assigned"}</dd>
+                      <dd>${ticket.email || "Not assigned"}</dd>
+                      ${(ticket.status == "Open" || ticket.status == "In Progress")? '<button class="secondary-button" type="button" onclick="ticketAssignment()">Update Technician</button>' : ''}
                   </div>
               </dl>
 
@@ -141,6 +159,8 @@
         commentForm.action =`/staff/tickets/${encodeURIComponent(ticket.id)}/comments`;
         const statusForm = document.getElementById("status-form");
         statusForm.action =`/staff/tickets/${encodeURIComponent(ticket.id)}/status`;
+        const assignmentForm = document.getElementById("assignment-form");
+        assignmentForm.action = `/staff/tickets/${encodeURIComponent(ticket.id)}/assigned`;
       }
       else{
         feedbackBox.innerText = "Ticket not found."
@@ -178,6 +198,27 @@
       else{
         feedbackBox.innerText = "Something went wrong."
       }
+    }
+
+    async function ticketAssignment(){
+      const res = await fetch(`/staff/api/users`);
+      const result = await res.json();
+      
+      //Retrieve successfully logged in patient info
+      if(result.success){
+        const users = result.users;
+        const staffDropdown = document.getElementById('assignment');
+        staffDropdown.innerHTML = users.map(user =>{
+          return `
+          <option value="${user.id}">${user.email}</option>
+          `
+        }).join('') + `<option value="Unassign Ticket">Unassign Ticket</option>`;
+
+
+      } else {
+        feedbackBox.innerText = "Could not get IT Staff";
+      }
+      document.getElementById('assignment-dialog').showModal();
     }
 
     loadTicketDetails();
