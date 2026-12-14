@@ -149,6 +149,7 @@
               <section class="ticket-details__section">
                   <h2>Description</h2>
                   <p>${ticket.description}</p>
+                  <p style="font-size:0.9rem"><strong><br>created by ${ticket.email}</strong></p>
               </section>
               <footer class="ticket-details__footer">
               ${(ticket.status == "Open" || ticket.status == "In Progress")? '<button class="secondary-button" type="button" onclick="document.getElementById(\'comment-dialog\').showModal()">Add Comment</button>' : ''}

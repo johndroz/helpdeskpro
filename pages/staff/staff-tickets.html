@@ -26,6 +26,15 @@
 
     <form id="ticket-search-form" action="/staff/search" method="GET">
       <div class="form-row-search">
+        <label for="status">Ticket Status</label>
+        <select id="status" name="status">
+          <option value="">Any status</option>
+          <option value="Open">Open</option>
+          <option value="In Progress">In Progress</option>
+          <option value="Resolved">Resolved</option>
+          <option value="Closed">Closed</option>
+        </select>
+
         <label for="priority">Priority</label>
         <select id="priority" name="priority">
           <option value="">All priorities</option>
@@ -77,6 +86,7 @@
     //get parameters
     const params = new URLSearchParams(window.location.search);
     const update = params.get("error");
+    const searchStatus = params.get("status");
     const searchPriority = params.get("priority");
     const searchEmployee = params.get("employee");
     const searchTechnician = params.get("technicianId");
@@ -103,6 +113,7 @@
         const ticketDate = ticket.created_at.split(" ")[0];
 
         return (
+          (!searchStatus || searchStatus === ticket.status) &&
           (!searchPriority || searchPriority === ticket.priority) &&
           (!searchEmployee || ticket.user_email.toLowerCase().includes(searchEmployee.toLowerCase())) &&
           (!searchTechnician || searchTechnician == ticket.assigned_to) &&
