@@ -4,8 +4,29 @@ const path = require('path');
 const userModel = require('../models/userModel');
 const ticketModel = require('../models/ticketModel');
 const commentModel = require('../models/commentModel');
+const reportModel = require("../models/reportModel");
 const {requireRole} = require("../middleware/requireRole");
 const router = express.Router();
+
+function isValidDate(dateValue) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dateValue)) {
+      return false;
+    }
+  
+    const [year, month, day] = dateValue
+      .split("-")
+      .map(Number);
+  
+    const date = new Date(
+      Date.UTC(year, month - 1, day)
+    );
+  
+    return (
+      date.getUTCFullYear() === year &&
+      date.getUTCMonth() === month - 1 &&
+      date.getUTCDate() === day
+    );
+  }
 
 router.get("/", requireRole("IT_Staff"), (req, res)=>{
     res.sendFile(path.join(__dirname, '../pages/staff/staff.html'));
@@ -21,6 +42,9 @@ router.get("/tickets", requireRole("IT_Staff"), (req, res)=>{
 
 router.get("/tickets/details", requireRole("IT_Staff"), async (req, res)=>{
     res.sendFile(path.join(__dirname, "../pages/staff/staff-ticket-details.html"));
+});
+router.get("/reports", requireRole("IT_Staff"), async (req, res)=>{
+    res.sendFile(path.join(__dirname, "../pages/staff/staff-reports.html"));
 });
 
 router.post("/tickets/:ticketId/comments", requireRole("IT_Staff"), async (req, res) => {
@@ -92,6 +116,12 @@ router.post("/tickets/:ticketId/comments", requireRole("IT_Staff"), async (req, 
 
         if(status != ticket.status && (["Open", "In Progress", "Resolved", "Closed"].includes(status))){
             await ticketModel.updateStatus({ticketId: ticket.id, status: status});
+            await commentModel.createComment({
+                ticketId,
+                userId: 7,
+                commentText: `TICKET STATUS UPDATE: ${status}`,
+                isInternal: 0
+            });
             return res.redirect(`/staff/tickets/details?id=${ticketId}&feedback=status-updated`);
         } else {
             return res.status(400).send("Invalid status.");
@@ -127,10 +157,23 @@ router.post("/tickets/:ticketId/comments", requireRole("IT_Staff"), async (req, 
 
         if(assignment == "Unassign Ticket" && ticket.assigned_to != undefined){
             await ticketModel.updateAssigned({ticketId: ticket.id, assigned_to: undefined});
+            await commentModel.createComment({
+                ticketId,
+                userId: 7,
+                commentText: `TECHNICIAN ASSIGNMENT: Unassigned`,
+                isInternal: 0
+            });
             return res.redirect(`/staff/tickets/details?id=${ticketId}&feedback=assigned-updated`);
         }
         else if(assignment != ticket.assigned_to && (["Open", "In Progress"].includes(ticket.status))){
             await ticketModel.updateAssigned({ticketId: ticket.id, assigned_to: assignment});
+            let tech = userModel.findUserById(assignment);
+            await commentModel.createComment({
+                ticketId,
+                userId: 7,
+                commentText: `TECHNICIAN ASSIGNMENT: ${tech.email}`,
+                isInternal: 0
+            });
             return res.redirect(`/staff/tickets/details?id=${ticketId}&feedback=assigned-updated`);
         } else {
             return res.status(400).send("Invalid assignment.");
@@ -208,6 +251,33 @@ router.get("/api/users", requireRole("IT_Staff"), async (req, res) =>{
         return res.json({success: false, message: "Error getting IT Staff users."});
     }
 });
+
+router.get("/api/reports", requireRole("IT_Staff"), (req, res) => {
+      const { startDate, endDate } = req.query;
+      const user = req.session.user;
+  
+      if (!isValidDate(startDate) || !isValidDate(endDate)) {
+        return res.status(400).json({
+          success: false,
+          message: "A valid start and end date are required."
+        });
+      }
+  
+      // YYYY-MM-DD values can be compared directly.
+      if (startDate > endDate) {
+        return res.status(400).json({ success: false, message: "The start date cannot be after the end date"});
+      }
+  
+      try {
+        const report = reportModel.generateReport(startDate, endDate);
+        return res.json({success: true, report, user});
+      } catch (err) {
+        console.error("Unable to generate report:", err);
+  
+        return res.status(500).json({success: false, message: "Unable to generate the report."});
+      }
+    }
+  );
 
 
 module.exports = router;

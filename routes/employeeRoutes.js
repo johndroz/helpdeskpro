@@ -21,6 +21,11 @@ router.post("/tickets/create", requireRole("Employee"), async (req, res)=>{
 
     try {
         const ticket = await ticketModel.createTicket({title: title, description: description, priority: priority, userId: req.session.user.userId, categoryId: category_id});
+        await commentModel.createComment({
+            ticketId: ticket.id,
+            userId: 7,
+            commentText: "TICKET CREATED"
+          });
         return res.redirect(`details?id=${ticket.id}`)
     } catch (err){
         console.log(err);
