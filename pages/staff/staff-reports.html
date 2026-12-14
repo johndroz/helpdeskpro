@@ -34,6 +34,12 @@
           <label for="end-date">End Date</label>
           <input type="date" id="end-date" name="endDate" required>
         </div>
+
+        <div class="report-date-shortcuts">
+            <button type="button" data-days="30">Last 30 Days</button>
+            <button type="button" data-days="60">Last 60 Days</button>
+            <button type="button" data-days="90">Last 90 Days</button>
+        </div>
     
         <button type="submit">Generate Report</button>
       </form>
@@ -96,6 +102,38 @@
     if (feedback == "comment-added") feedbackBox.innerText = "Comment successfully added."
     if (feedback == "status-updated") feedbackBox.innerText = "Ticket status updated successfully."
     if (feedback == "assigned-updated") feedbackBox.innerText = "Assigned IT Staff updated successfully."
+
+    const dateShortcutButtons = document.querySelectorAll(
+  ".report-date-shortcuts button"
+);
+
+    function formatInputDate(date) {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
+
+        return `${year}-${month}-${day}`;
+    }
+
+    dateShortcutButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+            const numberOfDays = Number(button.dataset.days);
+
+            const endDate = new Date();
+            const startDate = new Date();
+
+            // Subtract one fewer day because today is included.
+            startDate.setDate(
+            endDate.getDate() - (numberOfDays - 1)
+            );
+
+            document.getElementById("start-date").value =
+            formatInputDate(startDate);
+
+            document.getElementById("end-date").value =
+            formatInputDate(endDate);
+        });
+    });
 
     form.addEventListener("submit", async (event) => {
     event.preventDefault();
