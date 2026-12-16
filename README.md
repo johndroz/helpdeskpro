@@ -1,88 +1,117 @@
-# helpdeskpro
+# HelpDeskPro
 
-## Installation and Setup
+HelpDeskPro is a web-based help desk application for submitting, tracking, assigning, and managing IT support tickets.
 
-### Requirements
+## System Requirements
 
-HelpDeskPro requires the **LTS version 22 or greater of Node.js**.
+HelpDeskPro uses Node.js packages that may need to compile native code during installation. Install the following requirements **before** running `npm run setup`.
 
-Download Node.js from:
+### Windows
 
-https://nodejs.org/
+- **Node.js version 22 or later** (the LTS release is recommended)
+- **Python 3**
+- **Microsoft Visual Studio Build Tools 2022** with the **Desktop development with C++** workload
+- A current web browser
 
-Select the **LTS** download for your operating system. The Node.js installer also installs npm, so npm does not need to be downloaded separately.
+The full Visual Studio IDE and Visual Studio Code are not required. When installing Visual Studio Build Tools, select **Desktop development with C++** in the Workloads tab and keep its recommended components selected.
 
----
+### macOS
 
-### Windows Setup
+- **Node.js version 22 or later** (the LTS release is recommended)
+- **Python 3**
+- **Xcode Command Line Tools**
+- A current web browser
 
-1. Download and install the **LTS version of Node.js** from https://nodejs.org/.
-2. Download the HelpDeskPro project.
-3. Extract the downloaded ZIP file.
-4. Open the extracted project folder.
-5. Click the folder’s address bar, type `cmd`, and press **Enter**.
-6. In the Command Prompt window, run:
+No separate SQLite installation is required on either operating system.
 
-   ```cmd
-   npm run setup
+## Windows Setup
+
+1. Download and install **Node.js version 22 or later** from [nodejs.org](https://nodejs.org/en/download). Select the Windows Installer and accept the default installation options.
+2. Download and install **Python 3** from [python.org](https://www.python.org/downloads/windows/). During installation, select **Add Python to PATH**.
+3. Download [Visual Studio Build Tools 2022](https://visualstudio.microsoft.com/visual-cpp-build-tools/). Open the installer, select the **Desktop development with C++** workload, and then select **Install**.
+4. Restart Windows after the installations finish. This ensures that the new commands are available in Command Prompt.
+5. Extract the submitted `HelpDeskPro.zip` file.
+6. Open the extracted `HelpDeskPro` folder in File Explorer.
+7. Click the File Explorer address bar, type `cmd`, and press **Enter**. A Command Prompt will open in the correct folder.
+8. Verify that Node.js, npm, and Python are installed:
+
+   ```bash
+   node --version
+   npm --version
+   python --version
    ```
 
-7. After setup finishes, start the application:
+   The Node.js version must be `v22` or higher. If `python` is not recognized, try `py --version` instead.
 
-   ```cmd
-   npm start
-   ```
-
-8. Open a web browser and visit:
-
-   http://localhost:3000
-
----
-
-### macOS Setup
-
-1. Download and install the **LTS version of Node.js** from https://nodejs.org/.
-2. Download the HelpDeskPro project.
-3. Extract the downloaded ZIP file.
-4. Open **Terminal**.
-5. Type `cd `, including the space after `cd`.
-6. Drag the extracted project folder into the Terminal window and press **Enter**.
-7. Run the setup command:
+9. Set up the application:
 
    ```bash
    npm run setup
    ```
 
-8. After setup finishes, start the application:
+10. Start the application:
 
    ```bash
    npm start
    ```
 
-9. Open a web browser and visit:
+11. Open [http://localhost:3000](http://localhost:3000) in a web browser.
 
-   http://localhost:3000
+Keep the Command Prompt open while using the application.
 
----
+## macOS Setup
 
-## Stopping the Application
+1. Download and install **Node.js version 22 or later** from [nodejs.org](https://nodejs.org/en/download). Select the macOS Installer and follow the installation prompts.
+2. Install Python 3 from [python.org](https://www.python.org/downloads/macos/).
+3. Open Terminal and install the Xcode Command Line Tools:
 
-Return to the Command Prompt or Terminal window where the application is running and press:
+   ```bash
+   xcode-select --install
+   ```
 
-```text
-Ctrl + C
-```
+4. Double-click the submitted `HelpDeskPro.zip` file to extract it.
+5. Open Terminal. It can be found by pressing **Command + Space**, typing `Terminal`, and pressing **Enter**.
+6. Type `cd` followed by a space, drag the extracted `HelpDeskPro` folder into the Terminal window, and press **Enter**.
+7. Verify that Node.js, npm, and Python are installed:
 
----
+   ```bash
+   node --version
+   npm --version
+   python3 --version
+   ```
 
-## Starting the Application Again
+   The Node.js version must be `v22` or higher.
 
-Open the project folder in Command Prompt or Terminal and run:
+8. Set up the application:
+
+   ```bash
+   npm run setup
+   ```
+
+9. Start the application:
+
+   ```bash
+   npm start
+   ```
+
+10. Open [http://localhost:3000](http://localhost:3000) in a web browser.
+
+Keep Terminal open while using the application.
+
+## Sample Accounts
+
+| Role | Username | Password |
+| --- | --- | --- |
+| Employee | `ava.martinez` | `test123!` |
+| IT Staff | `marcus.reed` | `test123!` |
+
+## Stopping and Restarting the Application
+
+To stop the application, return to Command Prompt or Terminal and press **Ctrl+C**.
+
+After the initial setup, you do not need to run `npm run setup` again. Open Command Prompt or Terminal in the `HelpDeskPro` folder and run:
 
 ```bash
 npm start
 ```
 
-You do not need to run `npm run setup` every time you start the application.
-
-Only run `npm run setup` again if you need to reinstall the project dependencies or recreate the sample database.
